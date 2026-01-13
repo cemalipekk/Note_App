@@ -1,6 +1,9 @@
 package com.cemalipek.note_app.presentation.trash
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -11,8 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cemalipek.note_app.presentation.common.components.AppTopBar
+import com.cemalipek.note_app.presentation.common.components.TopBarAction
 import com.cemalipek.note_app.presentation.notes.components.NotesGrid
-import com.cemalipek.note_app.presentation.trash.components.TrashedTopAppBar
+
 
 @Composable
 fun TrashScreen(
@@ -30,7 +35,8 @@ fun TrashScreen(
 
     Scaffold(
         topBar = {
-            TrashedTopAppBar(
+            AppTopBar(
+                title = "Çöp Kutusu",
                 searchQuery = searchQuery,
                 isSearchActive = isSearchActive,
                 onSearchQueryChange = vm::onSearchQueryChange,
@@ -40,34 +46,42 @@ fun TrashScreen(
                         vm.onSearchQueryChange("")
                     }
                 },
-                onMenuClick = onMenuClick, // Gelen fonksiyonu TopAppBar'a iletiyoruz
+                searchPlaceholder = "Çöp Kutusunda Ara",
                 focusRequester = focusRequester,
+                onMenuClick = onMenuClick, // Gelen fonksiyonu TopAppBar'a iletiyoruz
                 isSelectionMode = isSelectionMode,
-                selectedNoteCount = selectedIds.size,
+                selectedCount = selectedIds.size,
                 onClearSelection = vm::clearSelection,
-                restoreFromTrash = vm::restoreSelectedNotes,
-                onDeleteSelection = vm::deleteSelectionNote
-
+                selectionActions = listOf(
+                    TopBarAction(
+                        icon = Icons.Default.Restore,
+                        contentDescription = "Geri Yükle",
+                        onClick = vm::restoreSelectedNotes,
+                    ),
+                    TopBarAction(
+                        icon = Icons.Default.DeleteForever,
+                        contentDescription = "Kalıcı Sil",
+                        onClick = vm::deleteSelectionNote,
+                    )
+                )
             )
-        },
+        }
+    )
+            { paddingValues ->
 
-
-        ) { paddingValues ->
-
-        NotesGrid(
-            notes,
-            modifier = Modifier.padding(paddingValues),
-            selectedIds = selectedIds ,
-            onNoteClick = { note ->
-                if (isSelectionMode) {
-                    vm.toggleNoteSelection(noteId = note.id)
-                } else {
-                    // TODO: Not detay sayfasına git
-                }
-            },
-            onNoteLongClick = { note ->
-                vm.toggleNoteSelection(note.id)
-            })
-    }
-
+           NotesGrid(
+               notes,
+               modifier = Modifier.padding(paddingValues),
+               selectedIds = selectedIds ,
+               onNoteClick = { note ->
+                   if (isSelectionMode) {
+                       vm.toggleNoteSelection(noteId = note.id)
+                   } else {
+                       // Not detay sayfasına git
+                   }
+               },
+               onNoteLongClick = { note ->
+                   vm.toggleNoteSelection(note.id)
+               })
+       }
 }

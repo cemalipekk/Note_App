@@ -57,19 +57,26 @@ class TrashedViewModel @Inject constructor(
         viewModelScope.launch {
 
             val idsToDelete = _selectedNoteIds.value.toList()
+            if (idsToDelete.isEmpty()) return@launch
 
-            deleteNotesUseCase(idsToDelete)
+            viewModelScope.launch {
 
-            clearSelection()
+                deleteNotesUseCase(idsToDelete)
+                clearSelection()
+            }
         }
     }
 
     fun restoreSelectedNotes() {
         viewModelScope.launch {
             val idsToRestore = _selectedNoteIds.value.toList()
+            if (idsToRestore.isEmpty()) return@launch
             // UseCase'i 'archive = false' parametresiyle çağırıyoruz.
-            trashNotesUseCase(idsToRestore, archive = false)
-            clearSelection() // İşlem sonrası seçimi temizle
+
+            viewModelScope.launch {
+                trashNotesUseCase(idsToRestore, archive = false)
+                clearSelection() // İşlem sonrası seçimi temizle
+            }
         }
     }
 

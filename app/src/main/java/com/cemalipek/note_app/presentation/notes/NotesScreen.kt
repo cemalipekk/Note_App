@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -16,8 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cemalipek.note_app.presentation.common.components.AppTopBar
+import com.cemalipek.note_app.presentation.common.components.TopBarAction
 import com.cemalipek.note_app.presentation.notes.components.NotesGrid
-import com.cemalipek.note_app.presentation.notes.components.NotesTopAppBar
+
 
 
 
@@ -25,6 +29,7 @@ import com.cemalipek.note_app.presentation.notes.components.NotesTopAppBar
 fun NotesScreen(
     onAddClick: () -> Unit,
     onMenuClick : () -> Unit, // NavGraph'tan gelen fonksiyon
+    onNoteClick : (Long) -> Unit,
     vm: NotesViewModel = hiltViewModel()
 ) {
     val notes by vm.notes.collectAsStateWithLifecycle()
@@ -44,7 +49,8 @@ fun NotesScreen(
     // TopAppBar ve FloatingActionButton'ı yönetir.
     Scaffold(
         topBar = {
-            NotesTopAppBar(
+            AppTopBar(
+                title = "Notlar",
                 searchQuery = searchQuery,
                 isSearchActive = isSearchActive,
                 onSearchQueryChange = vm::onSearchQueryChange,
@@ -54,13 +60,17 @@ fun NotesScreen(
                         vm.onSearchQueryChange("")
                     }
                 },
+                searchPlaceholder = "Notlarda ara...",
                 onMenuClick = onMenuClick, // Gelen fonksiyonu TopAppBar'a iletiyoruz
                 focusRequester = focusRequester,
                 isSelectionMode = isSelectionMode,
-                selectedNoteCount = selectedIds.size,
+                selectedCount = selectedIds.size,
                 onClearSelection = vm::clearSelection,
-                onTrashSelected = vm::trashSelectedNotes,
-                onArchiveSelected = vm::archiveSelectedNotes
+                selectionActions = listOf(
+                    TopBarAction(Icons.Default.Archive, "Arşivle", vm::archiveSelectedNotes),
+                    TopBarAction(Icons.Default.Delete, "Sil", vm::trashSelectedNotes),
+                )
+
             )
         },
         floatingActionButton = {
@@ -80,7 +90,8 @@ fun NotesScreen(
                 if (isSelectionMode) {
                     vm.toggleNoteSelection(noteId = note.id)
                 } else {
-                    // TODO: Not detay sayfasına git
+                    //Dışardan gelen fonksiyonu notun idsiyle çağırdık
+                    onNoteClick(note.id)
                 }
             },
             onNoteLongClick = { note ->

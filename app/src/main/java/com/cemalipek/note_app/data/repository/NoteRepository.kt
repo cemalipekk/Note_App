@@ -28,6 +28,17 @@ class NoteRepository @Inject constructor(
     //TrashScreen için bu fonksiyonu kullanacağız.
     fun observeTrashNotes() : Flow<List<NoteEntity>> = dao.observeTrashNotes()
 
+    // YENİ: DAO'daki fonksiyonu çağıran repository fonksiyonu.
+    suspend fun getNoteById(id: Long): NoteEntity? {
+        return dao.getNoteById(id)
+    }
+
+    // Not: `addNote` fonksiyonunuzu `upsertNote` olarak yeniden adlandırabiliriz.
+    // Bu, hem ekleme hem de güncelleme yaptığını daha net belirtir.
+    suspend fun upsertNote(note: NoteEntity) {
+        dao.upsert(note)
+    }
+
     suspend fun archiveNotesByIds(ids: List<Long>, archive: Boolean){
 
         // 1. Güncellenecek notların mevcut hallerini veritabanından al.

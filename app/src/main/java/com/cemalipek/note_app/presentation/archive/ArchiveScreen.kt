@@ -2,13 +2,8 @@ package com.cemalipek.note_app.presentation.archive
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,15 +13,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.cemalipek.note_app.presentation.archive.companent.ArchivesTopAppBar
-import com.cemalipek.note_app.presentation.common.SimpleScreen
+import com.cemalipek.note_app.presentation.common.components.AppTopBar
+import com.cemalipek.note_app.presentation.common.components.TopBarAction
 import com.cemalipek.note_app.presentation.notes.components.NotesGrid
-import com.cemalipek.note_app.presentation.notes.components.NotesTopAppBar
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArchiveScreen(
     onMenuClick: () -> Unit,
+    onNoteClick: (Long) -> Unit,
     vm: ArchivedViewModel = hiltViewModel()
 ) {
 
@@ -40,7 +34,8 @@ fun ArchiveScreen(
 
     Scaffold(
         topBar = {
-            ArchivesTopAppBar(
+            AppTopBar(
+                title = "Arşiv",
                 searchQuery = searchQuery,
                 isSearchActive = isSearchActive,
                 onSearchQueryChange = vm::onSearchQueryChange,
@@ -50,15 +45,17 @@ fun ArchiveScreen(
                         vm.onSearchQueryChange("")
                     }
                 },
+                searchPlaceholder = "Arşivde ara...",
                 onMenuClick = onMenuClick, // Gelen fonksiyonu TopAppBar'a iletiyoruz
                 focusRequester = focusRequester,
                 isSelectionMode = isSelectionMode,
-                selectedNoteCount = selectedIds.size,
+                selectedCount = selectedIds.size,
                 onClearSelection = vm::clearSelection,
-                unarchiveSelectedNotes = vm::unarchiveSelectedNotes
-
+                selectionActions = listOf(
+                    TopBarAction(Icons.Default.Unarchive, contentDescription = "Arşivden çıkar", onClick = vm::unarchiveSelectedNotes)
+                )
             )
-        },
+        }
 
 
     ) { paddingValues ->
@@ -71,7 +68,7 @@ fun ArchiveScreen(
                 if (isSelectionMode) {
                     vm.toggleNoteSelection(noteId = note.id)
                 } else {
-                    // TODO: Not detay sayfasına git
+                    onNoteClick(note.id)
                 }
             },
             onNoteLongClick = { note ->
